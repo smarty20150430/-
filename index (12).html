@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>창체 자율활동 학습 및 소감 제출 플랫폼</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .topic-item-active {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 글로벌 내비게이션 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">고등학교 창체 자율활동</span>
+            <span id="connection-badge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 실시간 연동됨
+            </span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">주제별 핵심 학습 및 소감·의견 제출관</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-student-view" onclick="switchToStudentView()" class="hidden px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>학생 학습 화면</span>
+        </button>
+        <button id="btn-admin-mode" onclick="openAdminAuthModal()" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+          <span>관리자 모드</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 학생 학습 및 제출 화면 ==================== -->
+  <main id="student-view" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- 모바일 전용 주제 선택 드롭다운 -->
+    <div class="lg:hidden mb-5 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+      <label for="mobile-topic-select" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+        <i data-lucide="layers" class="w-4 h-4 text-brand-600"></i>
+        학습할 자율활동 주제 선택 (총 13개 영역)
+      </label>
+      <select id="mobile-topic-select" onchange="selectTopic(Number(this.value))" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+        <!-- JS로 13개 옵션 렌더링 -->
+      </select>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+      <!-- 데스크톱 좌측 사이드바: 13개 주제 목록 -->
+      <aside class="hidden lg:block w-80 shrink-0 sticky top-22 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-4 h-4 text-brand-600"></i>
+              필수 교육 주제 (13개)
+            </h2>
+            <span class="text-xs font-medium text-slate-500">클릭하여 학습</span>
+          </div>
+        </div>
+        <nav id="desktop-topic-list" class="p-2.5 space-y-1 max-h-[calc(100vh-11rem)] overflow-y-auto">
+          <!-- JS로 13개 버튼 렌더링 -->
+        </nav>
+      </aside>
+
+      <!-- 우측 메인 학습 콘텐츠 & 소감 작성 폼 -->
+      <div class="flex-1 min-w-0 w-full space-y-6">
+        <!-- 주제 헤더 카드 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-600 p-6 sm:p-7 text-white">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span id="topic-badge-num" class="px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur-xs text-xs font-bold tracking-wide">주제 01 / 13</span>
+              <span id="topic-category-tag" class="px-2.5 py-1 rounded-lg bg-black/20 text-xs font-medium">보건·건강 영역</span>
+            </div>
+            <h2 id="topic-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug mb-2">
+              건강한 식생활 및 영양교육
+            </h2>
+            <p id="topic-subtitle" class="text-sm sm:text-base text-blue-100 leading-relaxed">
+              청소년기 영양 불균형, 고카페인·당류 과다 섭취의 생리적 영향, 지속가능한 식습관과 자기관리
+            </p>
+          </div>
+
+          <!-- 핵심 개념 정리 카드 (3~4개) -->
+          <div class="p-6 sm:p-7 space-y-6">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
+                <span class="w-7 h-7 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center">
+                  <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                </span>
+                핵심 개념 및 심화 탐구 정리
+              </h3>
+              <div id="topic-concepts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- JS로 구조화된 개념 카드 렌더링 -->
+              </div>
+            </div>
+
+            <!-- 실생활 실천 수칙 & 도움·신고 기관 안내 (2단 배치) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <!-- 실천 수칙 -->
+              <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-5">
+                <h4 class="text-sm font-bold text-emerald-900 flex items-center gap-2 mb-3">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                  고등학생 실생활 실천 수칙
+                </h4>
+                <ul id="topic-practices" class="space-y-2 text-sm text-emerald-950 leading-relaxed">
+                  <!-- JS 렌더링 -->
+                </ul>
+              </div>
+
+              <!-- 도움 및 신고 기관 안내 -->
+              <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-5">
+                <h4 class="text-sm font-bold text-amber-900 flex items-center gap-2 mb-3">
+                  <i data-lucide="phone-call" class="w-4 h-4 text-amber-600"></i>
+                  전문 상담·도움 및 신고 기관 안내
+                </h4>
+                <ul id="topic-helplines" class="space-y-2 text-sm text-amber-950 leading-relaxed">
+                  <!-- JS 렌더링 -->
+                </ul>
+              </div>
+            </div>
+
+            <!-- 비판적 사고를 돕는 생각해 볼 질문 -->
+            <div class="rounded-2xl bg-slate-900 text-white p-5 sm:p-6">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-md bg-brand-500 text-xs font-bold">Critical Thinking</span>
+                <h4 class="text-base font-bold text-white">소감 작성 전, 깊이 생각해 볼 질문</h4>
+              </div>
+              <p class="text-xs text-slate-300 mb-3">아래 질문 중 하나 이상을 선택해 자신의 경험, 진로, 사회 현상과 연결하여 소감을 작성해 보세요.</p>
+              <ol id="topic-questions" class="space-y-2.5 text-sm text-slate-100 list-decimal list-inside">
+                <!-- JS 렌더링 -->
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 학생 소감 및 의견 작성 폼 ==================== -->
+        <section id="reflection-form-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                  <i data-lucide="pen-line" class="w-4 h-4"></i>
+                </span>
+                나의 생각 및 소감 작성하기
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">학습한 내용을 바탕으로 자신의 성찰, 느낀 점, 실천 다짐을 논리적으로 서술해 주세요.</p>
+            </div>
+            <span class="self-start sm:self-center text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              실시간 클라우드 저장 지원
+            </span>
+          </div>
+
+          <form id="student-reflection-form" onsubmit="handleStudentSubmit(event)" class="space-y-5">
+            <!-- 학생 인적사항 4열 그리드 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div>
+                <label for="input-grade" class="block text-xs font-bold text-slate-700 mb-1.5">학년 <span class="text-rose-500">*</span></label>
+                <select id="input-grade" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="">선택</option>
+                  <option value="1">1학년</option>
+                  <option value="2">2학년</option>
+                  <option value="3">3학년</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="input-class" class="block text-xs font-bold text-slate-700 mb-1.5">반 (1~15반) <span class="text-rose-500">*</span></label>
+                <select id="input-class" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="">선택</option>
+                  <!-- JS로 1~15반 생성 -->
+                </select>
+              </div>
+
+              <div>
+                <label for="input-number" class="block text-xs font-bold text-slate-700 mb-1.5">번호 (1~40번) <span class="text-rose-500">*</span></label>
+                <input type="number" id="input-number" min="1" max="40" placeholder="예: 15" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+
+              <div>
+                <label for="input-name" class="block text-xs font-bold text-slate-700 mb-1.5">이름 <span class="text-rose-500">*</span></label>
+                <input type="text" id="input-name" maxlength="20" placeholder="홍길동" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+            </div>
+
+            <!-- 선택 주제 자동 연동 표시 -->
+            <div>
+              <label for="input-topic-display" class="block text-xs font-bold text-slate-700 mb-1.5">선택된 자율활동 주제 (자동 연동)</label>
+              <div class="relative">
+                <input type="text" id="input-topic-display" readonly class="w-full rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-bold text-brand-800 cursor-not-allowed" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-brand-600 bg-white px-2 py-0.5 rounded-md border border-brand-200">현재 학습 중</span>
+              </div>
+            </div>
+
+            <!-- 소감 및 의견 Textarea -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label for="input-content" class="text-xs font-bold text-slate-700">소감 및 의견 작성 <span class="text-rose-500">*</span></label>
+                <div id="char-counter" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-lg">
+                  공백 포함 <span class="text-brand-600">0</span>자 / 공백 제외 <span class="text-brand-600">0</span>자 / <span class="text-indigo-600">0</span> Bytes
+                </div>
+              </div>
+              <textarea id="input-content" rows="6" required oninput="updateCharCounter()" placeholder="이 주제를 학습하며 새롭게 알게 된 사실, 사회·윤리적 문제의식, 그리고 일상생활 속에서 실천하고자 하는 구체적인 태도나 의견을 작성해 주세요." class="w-full rounded-2xl border border-slate-300 bg-white p-4 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+
+              <!-- 학교생활기록부 창체 누가기록 작성 기준 안내 -->
+              <div class="mt-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed">
+                <i data-lucide="info" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="text-slate-800">[학교생활기록부 창의적 체험활동 누가기록 안내]</strong>
+                  교육부 나이스(NEIS) 기준에 따라 창체 자율활동 특기사항은 <span class="font-semibold text-slate-800">한글 1자당 3 Bytes</span>(영문·숫자·공백 1 Byte)로 계산되며, 학생의 <span class="font-semibold text-brand-700">구체적 활동 동기·과정·배우고 느낀 점·변화된 행동</span>이 드러나도록 200~500자(약 600~1,500 Bytes) 내외로 충실히 작성하는 것을 권장합니다.
+                </div>
+              </div>
+            </div>
+
+            <!-- 제출 버튼 -->
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-end gap-3">
+              <button type="button" onclick="resetStudentForm()" class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                내용 초기화
+              </button>
+              <button type="submit" id="btn-submit-reflection" class="w-full sm:w-auto px-7 py-3 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition shadow-md shadow-brand-600/20 flex items-center justify-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>소감 및 의견 제출하기</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 관리자 대시보드 화면 ==================== -->
+  <main id="admin-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- 관리자 상단 컨트롤 & 다운로드 액션 바 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold">교사 전용 대시보드</span>
+            <span class="text-xs text-slate-500">인증 완료 (PW: 1209)</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">창체 자율활동 학생 소감 통합 관리</h2>
+        </div>
+
+        <!-- 다운로드 및 테스트 데이터 생성 버튼 그룹 -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="generateSampleData()" id="btn-seed-data" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>테스트용 예시 데이터 3건 생성</span>
+          </button>
+
+          <div class="flex items-center rounded-xl border border-emerald-300 bg-emerald-600 text-white shadow-sm overflow-hidden">
+            <button onclick="downloadCSV('filtered')" class="px-3.5 py-2.5 text-xs sm:text-sm font-bold hover:bg-emerald-700 transition flex items-center gap-1.5 border-r border-emerald-500" title="현재 필터링된 목록만 CSV로 다운로드">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>엑셀(CSV) 다운로드 (현재 필터)</span>
+            </button>
+            <button onclick="downloadCSV('all')" class="px-3 py-2.5 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 transition" title="전체 제출 데이터 CSV 다운로드">
+              전체
+            </button>
+          </div>
+
+          <button onclick="downloadReportTXT()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white hover:bg-slate-900 transition shadow-sm flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>보고서(TXT) 다운로드</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 현황 요약 카드 3종 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500">총 제출 건수 (필터링됨 / 전체)</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">
+              <span id="stat-filtered-count" class="text-brand-600">0</span>
+              <span class="text-base font-semibold text-slate-400"> / <span id="stat-total-count">0</span>건</span>
+            </p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+            <i data-lucide="files" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <p class="text-xs font-bold text-slate-500 mb-2">학년별 제출 현황</p>
+          <div id="stat-grade-dist" class="flex flex-wrap gap-2 text-xs font-semibold">
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">1학년: 0건</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">2학년: 0건</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">3학년: 0건</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <p class="text-xs font-bold text-slate-500 mb-2">최다 제출 주제 TOP 3</p>
+          <div id="stat-topic-top" class="space-y-1 text-xs text-slate-700 font-medium">
+            <p class="text-slate-400">제출된 데이터가 없습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 다중 필터 및 검색 바 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div>
+          <label for="filter-grade" class="block text-[11px] font-bold text-slate-500 mb-1">학년 필터</label>
+          <select id="filter-grade" onchange="applyAdminFilters()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="all">전체 학년</option>
+            <option value="1">1학년</option>
+            <option value="2">2학년</option>
+            <option value="3">3학년</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-class" class="block text-[11px] font-bold text-slate-500 mb-1">반 필터</label>
+          <select id="filter-class" onchange="applyAdminFilters()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="all">전체 반</option>
+            <!-- JS로 1~15반 생성 -->
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <label for="filter-topic" class="block text-[11px] font-bold text-slate-500 mb-1">교육 주제 필터</label>
+          <select id="filter-topic" onchange="applyAdminFilters()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="all">전체 13개 주제</option>
+            <!-- JS로 13개 주제 생성 -->
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-keyword" class="block text-[11px] font-bold text-slate-500 mb-1">이름·내용 검색</label>
+          <div class="relative">
+            <input type="text" id="filter-keyword" oninput="applyAdminFilters()" placeholder="이름 또는 키워드..." class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 py-2 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 제출 내역 테이블 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+              <th class="py-3.5 px-4 whitespace-nowrap">제출일시</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">학년/반/번호</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">이름</th>
+              <th class="py-3.5 px-4 whitespace-nowrap">선택 주제</th>
+              <th class="py-3.5 px-4 min-w-[260px]">작성 소감 및 의견</th>
+              <th class="py-3.5 px-3 whitespace-nowrap text-right">글자 수</th>
+              <th class="py-3.5 px-4 whitespace-nowrap text-center">관리</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm text-slate-700">
+            <tr>
+              <td colspan="7" class="py-12 text-center text-slate-400">데이터를 불러오는 중입니다...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 모달 1: 관리자 비밀번호 입력 모달 ==================== -->
+  <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">관리자 인증</h3>
+        </div>
+        <button onclick="closeAdminAuthModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+        학생 제출 내역 조회 및 엑셀/보고서 다운로드를 위해 교사 전용 관리자 비밀번호를 입력해 주세요.
+      </p>
+      <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
+        <div>
+          <label for="admin-password-input" class="block text-xs font-bold text-slate-700 mb-1.5">비밀번호</label>
+          <input type="password" id="admin-password-input" inputmode="numeric" maxlength="10" placeholder="비밀번호 4자리 입력" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center text-lg font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <p id="admin-auth-error" class="hidden mt-2 text-xs font-semibold text-rose-600 flex items-center gap-1">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+            <span>비밀번호가 일치하지 않습니다. 다시 확인해 주세요.</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="closeAdminAuthModal()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">취소</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 transition">확인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 2: 학생 제출 완료 및 작성 내용 확인 모달 ==================== -->
+  <div id="submit-success-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+          <i data-lucide="check-circle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">소감 및 의견이 정상 제출되었습니다!</h3>
+          <p class="text-xs text-slate-500">아래에서 방금 제출한 내용을 다시 한번 확인할 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div id="submitted-preview-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5 text-sm mb-5 max-h-72 overflow-y-auto">
+        <!-- JS로 방금 제출한 내용 렌더링 -->
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closeSubmitSuccessModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition">
+          확인 및 닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 3: 긴 글 전체보기 / 삭제 확인 범용 모달 ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <h3 id="detail-modal-title" class="text-base font-bold text-slate-900">상세 내용</h3>
+        <button onclick="closeDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="text-sm text-slate-700 leading-relaxed max-h-80 overflow-y-auto whitespace-pre-wrap"></div>
+      <div id="detail-modal-footer" class="mt-5 pt-3 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 알림 -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5">
+    <i data-lucide="info" class="w-4 h-4 text-brand-400 shrink-0"></i>
+    <span id="toast-message">알림</span>
+  </div>
+
+  <!-- ==================== 13개 교육 주제 데이터 및 애플리케이션 로직 ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 1. 13개 고등학교 창체 자율활동 핵심 교육 주제 데이터
+    const TOPICS_DATA = [
+      {
+        id: 1,
+        category: "보건·건강 영역",
+        title: "건강한 식생활 및 영양교육",
+        subtitle: "청소년기 영양 불균형, 고카페인·당류 과다 섭취의 생리적 영향, 지속가능한 식습관과 자기관리",
+        concepts: [
+          {
+            heading: "청소년기 급성장과 영양 불균형의 역설",
+            body: "고등학생 시기는 신체적 성장과 뇌 신경망 발달이 활발해 기초대사량과 단백질·칼슘·철분 요구량이 높습니다. 그러나 불규칙한 아침 결식과 편의점·패스트푸드 위주의 식사는 열량은 과잉이면서 필수 미량영양소는 결핍되는 '숨은 영양실조'를 유발합니다."
+          },
+          {
+            heading: "고카페인 음료와 수면·자율신경계 교란",
+            body: "에너지 드링크·고카페인 커피 속 카페인은 뇌의 피로 신호 물질인 아데노신 수용체를 일시 차단해 각성을 유도합니다. 과다 섭취 시 심박수 증가, 불안감, 위장 장애는 물론 깊은 수면(서파수면)을 방해해 오히려 학습 기억 공고화를 저해합니다."
+          },
+          {
+            heading: "액상과당과 혈당 스파이크의 생리적 메커니즘",
+            body: "가당 음료·디저트에 포함된 정제 당류는 혈당을 급격히 올린 뒤 인슐린 과다 분비로 이어져 '반응성 저혈당(식곤증·집중력 급감)'을 초래합니다. 장기적으로는 인슐린 저항성을 높여 청소년기 대사증후군의 원인이 됩니다."
+          },
+          {
+            heading: "지속가능한 식생활과 환경·윤리적 가치",
+            body: "개인의 건강을 넘어 생산·유통 과정의 탄소발자국을 줄이는 로컬푸드 이용, 음식물 쓰레기 최소화, 식품영양성분표(나트륨·당류·트랜스지방) 확인 습관은 성인기까지 이어지는 핵심 자기관리 역량입니다."
+          }
+        ],
+        practices: [
+          "가공식품 구매 전 뒷면 '영양정보표'에서 당류·나트륨 1일 영양성분 기준치 비율 확인하기",
+          "에너지 드링크 대신 물·보리차 마시기 및 하루 카페인 최대 일일섭취권고량(체중 1kg당 2.5mg 이하) 준수하기",
+          "시험 기간에도 아침 식사로 복합탄수화물과 단백질을 소량이라도 섭취해 뇌 에너지원 공급하기"
+        ],
+        helplines: [
+          "식품안전나라 (식약처 영양·식품안전 정보 포털): 1399 (불량식품 및 식품안전 상담)",
+          "학교 보건실 및 영양교사 맞춤형 영양·건강 상담 프로그램",
+          "국민건강보험공단 청소년 건강검진 및 비만·영양 관리 안내 (1577-1000)"
+        ],
+        questions: [
+          "학업 스트레스를 해소하기 위해 고카페인 음료나 고당류 간식을 찾는 습관이 나의 집중력과 수면 리듬에 어떤 영향을 미치고 있나요?",
+          "청소년 대상 고카페인·고열량 식품의 교내 판매 제한이나 광고 규제에 대해 개인의 선택권과 공중보건 관점에서 어떻게 생각하나요?"
+        ]
+      },
+      {
+        id: 2,
+        category: "안전·권리 영역",
+        title: "아동학대 예방교육",
+        subtitle: "신체·정서·성적 학대 및 방임의 법적 정의, 유엔아동권리협약 관점의 아동 권리, 신고 의무 및 도움 요청",
+        concepts: [
+          {
+            heading: "아동복지법상 아동과 아동학대의 4대 유형",
+            body: "법적으로 만 18세 미만인 고등학생은 모두 보호 대상 '아동'에 해당합니다. 아동학대는 보호자를 포함한 성인이 아동의 건강·복지를 해치거나 정상적 발달을 저해할 수 있는 신체적·정신적·성적 폭력이나 가혹행위, 그리고 기본적 보호·양육·치료를 소홀히 하는 방임(유기 포함)을 모두 포괄합니다."
+          },
+          {
+            heading: "훈육과 폭력의 경계: 민법 징계권 폐지의 의미",
+            body: "2021년 민법 제915조(징계권)가 폐지됨에 따라 '사랑의 매'나 훈육이라는 명목의 체벌도 법적으로 정당화될 수 없습니다. 반복적인 언어폭력, 모욕, 차별, 학업 강요로 인한 심각한 정서적 위축 역시 명백한 정서학대에 해당합니다."
+          },
+          {
+            heading: "유엔아동권리협약(UNCRC)과 4대 기본권",
+            body: "아동은 보호의 대상을 넘어 권리의 주체입니다. 생존권(기본적 삶을 누릴 권리), 보호권(유해 환경과 학대로부터 보호받을 권리), 발달권(교육·여가를 통해 잠재력을 발휘할 권리), 참여권(자신에게 영향을 미치는 결정에 의견을 낼 권리)은 천부적 인권입니다."
+          },
+          {
+            heading: "방임의 유형과 조기 개입의 중요성",
+            body: "기본적인 의식주나 의료적 처치를 제공하지 않는 물리적·의료적 방임, 정서적 교감을 단절하는 정서적 방임, 의무교육을 방치하는 교육적 방임은 아동의 자존감과 사회성 발달에 장기적인 상처를 남기므로 주변의 적극적 관심과 신고가 필수적입니다."
+          }
+        ],
+        practices: [
+          "나 또는 친구가 가정·시설에서 겪는 폭력·방임을 '참아야 할 일'이나 '집안일'로 치부하지 않기",
+          "위기 징후를 보이는 친구의 이야기를 비판 없이 경청하고 신뢰할 수 있는 교사·전문기관에 연결하기",
+          "일상 대화 속에서 상대의 인격을 깎아내리는 언어폭력 대신 존중하는 표현 사용하기"
+        ],
+        helplines: [
+          "범죄신고 및 긴급출동: 112 (24시간 경찰 긴급 개입 및 임시조치 요청)",
+          "아동권리보장원 및 지역 아동보호전문기관 (학대 피해 상담·사례관리 지원)",
+          "청소년상담복지개발원 청소년전화: 1388 (문자·카카오톡·전화 24시간 비밀상담)"
+        ],
+        questions: [
+          "우리 사회에서 '훈육'과 '정서적·신체적 학대'의 경계가 모호하게 인식되었던 이유는 무엇이며, 이를 바로잡기 위해 어떤 인식 변화가 필요할까요?",
+          "주변 친구가 가정 내 방임이나 학대로 어려움을 겪고 있다는 신호를 보낼 때, 또래로서 할 수 있는 가장 안전하고 책임 있는 행동은 무엇일까요?"
+        ]
+      },
+      {
+        id: 3,
+        category: "성인지·인권 영역",
+        title: "성폭력 예방교육",
+        subtitle: "성적 자기결정권과 적극적 동의(Consent)의 의미, 성인지 감수성, 2차 가해 예방 및 여성긴급전화 1366",
+        concepts: [
+          {
+            heading: "성적 자기결정권의 본질과 존중",
+            body: "성적 자기결정권은 외부의 강압, 위계, 기망 없이 스스로 자신의 성적 행동을 결정하고 선택할 수 있는 헌법상 기본권입니다. 이는 상대방의 신념과 경계(Boundary)를 동등하게 존중할 책임을 전제로 합니다."
+          },
+          {
+            heading: "적극적 동의(Affirmative Consent)의 5가지 원칙",
+            body: "침묵이나 거절 의사를 명확히 밝히지 않은 상태는 동의가 아닙니다. 진정한 동의는 ① 자발적이고(위계·협박 없음), ② 명확하며(언어·비언어적 일치), ③ 구체적이고(특정 행위에 한정), ④ 철회 가능하며(언제든 멈출 수 있음), ⑤ 의식이 명료한 상태에서만 성립합니다."
+          },
+          {
+            heading: "성인지 감수성과 성역할 고정관념 성찰",
+            body: "성인지 감수성이란 일상 속 불평등한 권력관계와 성차별적 요소를 감지해내는 능력입니다. 외모 품평, 성적 농담, 성별 고정관념에 기반한 언어습관이 어떻게 위계적 폭력의 토양이 되는지 비판적으로 성찰해야 합니다."
+          },
+          {
+            heading: "피해자 중심주의와 2차 가해 차단",
+            body: "사건 발생 후 '피해자다움'을 강요하거나 옷차림·행실을 탓하는 비난, 소문 유포, 신원 추측은 피해자의 회복을 가로막는 심각한 '2차 가해'입니다. 공동체는 피해자의 일상 회복과 비밀 보장을 최우선으로 지지해야 합니다."
+          }
+        ],
+        practices: [
+          "친밀한 관계나 장난이라도 상대가 불편함을 표현하거나 머뭇거리면 즉시 행동 멈추기",
+          "온라인·오프라인에서 성희롱성 농담, 외모 평가, 근거 없는 루머 생산 및 동조하지 않기",
+          "피해 사실을 털어놓은 친구에게 원인을 묻지 않고 '네 잘못이 아니다'라고 지지해 주기"
+        ],
+        helplines: [
+          "여성긴급전화: 1366 (365일 24시간 성폭력·가정폭력·교제폭력 긴급상담 및 보호연계)",
+          "해바라기센터 (성폭력 피해자 의료·수사·법률·심리 원스톱 통합 지원)",
+          "경찰청 긴급신고: 112 / 학교폭력·성고충상담실 및 전문상담교사"
+        ],
+        questions: [
+          "'거절하지 않았으니 동의한 것이다'라는 통념이 왜 위험하며, 건강한 대인관계에서 '적극적 동의' 문화가 정착되려면 어떤 태도가 필요할까요?",
+          "성폭력 사건 발생 시 피해자를 향한 2차 가해가 발생하는 사회적 원인은 무엇이며, 학급 공동체는 이를 어떻게 예방할 수 있을까요?"
+        ]
+      },
+      {
+        id: 4,
+        category: "디지털·AI 윤리 영역",
+        title: "디지털 성폭력 예방교육 (딥페이크, AI 등)",
+        subtitle: "생성형 AI·딥페이크 기술을 악용한 허위영상물 제작·소지·시청·유포의 중범죄성과 법적 처벌, 디지털 발자국의 영구성, AI 윤리 및 타인의 초상권·인격권 보호",
+        concepts: [
+          {
+            heading: "딥페이크(Deepfake) 허위영상물 범죄의 엄중한 처벌",
+            body: "성폭력처벌법 개정에 따라 타인의 얼굴·신체를 성적 수치심을 유발할 수 있는 형태로 합성·편집하는 행위는 유포 목적이 입증되지 않더라도 제작 자체만으로 중대 범죄입니다. 또한 허위영상물을 단순 소지·구입·저장·시청하는 행위 역시 형사처벌 대상이며, 소년법상 보호처분이나 형사재판으로 전과가 남을 수 있습니다."
+          },
+          {
+            heading: "디지털 발자국의 영구성과 비가역적 피해",
+            body: "디지털 공간에 한 번 유포된 불법 촬영물과 합성물은 복제·재전송 속도가 기하급수적이어서 완전한 삭제가 극도로 어렵습니다. 호기심이나 장난으로 단톡방에 공유하거나 '나만 보고 지우면 된다'는 안일한 생각은 피해자의 인격과 일상을 영구적으로 파괴하는 공범 행위입니다."
+          },
+          {
+            heading: "생성형 AI 윤리와 초상권·인격권 보호",
+            body: "SNS에 공개된 친구나 교사의 일상 사진을 동의 없이 크롤링해 AI 이미지 생성 도구에 입력하는 행위 자체가 심각한 개인정보 침해이자 인격권 유린입니다. 기술 발전 속도만큼 타인의 존엄성을 침해하지 않는 디지털 시민 윤리가 요구됩니다."
+          },
+          {
+            heading: "그루밍(Grooming) 수법과 개인정보 유출 예방",
+            body: "SNS·오픈채팅·게임에서 친밀감을 쌓은 뒤 개인정보나 신체 사진을 요구해 협박하는 온라인 그루밍 피해가 청소년층에서 증가하고 있습니다. 출처 불명 링크 클릭 자제 및 SNS 공개 범위 설정 등 선제적 보안 습관이 중요합니다."
+          }
+        ],
+        practices: [
+          "타인의 사진을 동의 없이 저장·합성·편집하거나 AI 앱에 업로드하는 행위 절대 금지",
+          "단톡방이나 SNS에서 불법 합성물·촬영물을 목격하면 절대 시청·저장·전달하지 말고 즉시 신고하기",
+          "SNS 프로필 사진 및 게시물 공개 범위를 '친구 공개'로 제한하고 개인정보 노출 최소화하기"
+        ],
+        helplines: [
+          "디지털성범죄피해자지원센터: 02-735-8994 (불법촬영물·딥페이크 삭제 지원 및 수사·법률 연계)",
+          "방송통신심의위원회 디지털성범죄 심의지원단: 1377 (불법 정보 긴급 차단·삭제 요청)",
+          "경찰청 사이버범죄 신고시스템(ECRM) 및 긴급신고: 112"
+        ],
+        questions: [
+          "생성형 AI 기술의 접근성이 높아지면서 발생한 딥페이크 범죄를 근절하기 위해 법적 처벌 강화 외에 플랫폼 기업과 사용자에게 요구되는 윤리적 책임은 무엇일까요?",
+          "'장난이었다', '유포하지 않고 혼자만 봤다'는 변명이 디지털 성폭력에서 결코 용납될 수 없는 이유를 피해자의 인권 관점에서 서술해 보세요."
+        ]
+      },
+      {
+        id: 5,
+        category: "안전·인권 영역",
+        title: "가정폭력 예방교육",
+        subtitle: "가정폭력의 다양한 유형과 세대 전이 문제, '가정 내부의 일'이 아닌 명백한 범죄이자 인권 침해라는 인식, 안전 확보 및 112·1366 긴급 지원",
+        concepts: [
+          {
+            heading: "가정폭력의 다차원적 유형 이해",
+            body: "가정폭력은 가족 구성원 사이의 신체적 폭력(구타·감금·물건 파손)뿐 아니라 지속적 폭언·위협을 가하는 정서적 폭력, 생활비 차단·취업 방해 등 경제적 통제, 가족 내 성적 자기결정권 침해를 모두 포함하는 복합적 폭력입니다."
+          },
+          {
+            heading: "'집안일'이 아닌 명백한 반인권 범죄",
+            body: "과거에는 가정 내 갈등을 사적 영역으로 보아 외부 개입을 꺼렸으나, 현대 법치국가에서 가정폭력은 국가가 적극 개입해 피해자를 보호해야 하는 중대 범죄입니다. 가족이라는 혈연·친밀 관계가 폭력의 면죄부가 될 수 없습니다."
+          },
+          {
+            heading: "폭력의 순환 주기와 세대 전이 위험",
+            body: "가정폭력은 '긴장 고조기 → 폭력 폭발기 → 후회 및 화해기(허니문 단계)'가 반복되며 점차 강도가 심화되는 특징이 있습니다. 성장기 가정폭력 목격은 청소년에게 불안·우울·분노 조절 어려움을 유발하고 폭력을 갈등 해결 수단으로 학습하게 만들 위험이 있습니다."
+          },
+          {
+            heading: "피해자 보호 제도와 안전 계획 수립",
+            body: "가정폭력처벌법에 따라 경찰 출동 시 가해자 즉시 분리, 접근금지(100m 이내)·전기통신 이용 접근금지 등 긴급임시조치와 피해자보호명령 제도를 활용할 수 있습니다. 위기 시 대피 장소와 비상 연락망을 미리 정해두는 것이 중요합니다."
+          }
+        ],
+        practices: [
+          "가정폭력 목격이나 경험 시 자책하지 않기(폭력의 책임은 오직 가해자에게 있음)",
+          "위험이 감지될 때 안전한 공간(방 문 잠금, 이웃집, 편의점 아동안전지킴이집 등)으로 대피하고 즉시 112 신고하기",
+          "가정 내 갈등 상황에서 비난·폭언 대신 '나-전달법(I-Message)'을 통해 감정을 건강하게 표현하는 연습하기"
+        ],
+        helplines: [
+          "경찰 긴급신고: 112 (가정폭력 현장 출동 및 가해자 격리·긴급임시조치)",
+          "여성긴급전화: 1366 (24시간 가정폭력 전문상담 및 긴급피난처 연계)",
+          "법률구조공단: 132 (가정폭력 피해자 무료 법률 상담 및 보호명령 신청 지원)"
+        ],
+        questions: [
+          "'가정 일은 가족끼리 해결해야 한다'는 전통적 인식이 가정폭력 피해자의 구조 요청을 어떻게 가로막았는지 분석해 보세요.",
+          "폭력이 반복되는 악순환을 끊고 건강한 가족·대인관계를 형성하기 위해 개인과 지역사회가 갖춰야 할 지원 시스템은 무엇일까요?"
+        ]
+      },
+      {
+        id: 6,
+        category: "학교생활·디지털 시민성",
+        title: "사이버폭력 및 집단따돌림 예방교육",
+        subtitle: "사이버 불링·단톡방 배제·신상털기·사이버 명예훼손의 심각성, 방관자에서 '방어자(Upstander)'로의 전환, 증거 확보 및 117 학교폭력 신고센터",
+        concepts: [
+          {
+            heading: "사이버폭력의 비대면성과 24시간 지속성",
+            body: "사이버폭력은 시공간의 제약 없이 24시간 피해자를 따라다니며, 익명성과 비대면성으로 인해 가해자가 피해자의 고통을 직접 보지 못해 공감 능력이 둔화되는 특징이 있습니다. 게시물이 순식간에 확산되어 피해 회복이 더욱 어렵습니다."
+          },
+          {
+            heading: "교묘해지는 신종 집단따돌림과 법적 책임",
+            body: "단톡방에 피해자를 초대해 집단 욕설을 하거나 한꺼번에 퇴장하는 행위(떼카·방폭), SNS 저격글 게시, 신상정보 유포(신상털기), 기프티콘·데이터 갈취는 학교폭력예방법상 처분은 물론 형법상 모욕죄·명예훼손죄·협박죄로 처벌받을 수 있습니다."
+          },
+          {
+            heading: "방관자 효과(Bystander Effect) 극복과 '방어자'의 역할",
+            body: "집단따돌림 현장에서 다수의 침묵과 동조는 가해자에게 암묵적 승인을 제공합니다. 직접 대면이 위험할 때는 피해자에게 개별 메시지로 지지를 보내거나, 증거를 캡처해 교사·신고센터에 알리는 '방어자(Upstander)'의 행동이 학급 문화를 바꿉니다."
+          },
+          {
+            heading: "체계적인 증거 수집 및 공식 절차 대응",
+            body: "사이버폭력 피해 시 감정적으로 맞대응하여 욕설을 주고받으면 쌍방 사안으로 비화할 수 있습니다. 대화 내용 전체 캡처(날짜·시간·아이디·URL 포함), 녹음 등 객관적 증거를 확보한 뒤 공식 기관에 도움을 요청해야 합니다."
+          }
+        ],
+        practices: [
+          "단체 채팅방이나 SNS에서 특정 친구를 조롱·배제하는 분위기에 '좋아요'나 침묵으로 동조하지 않기",
+          "사이버폭력 목격·피해 시 원본 화면 캡처(URL·계정 정보 포함) 후 117 또는 담임교사에게 알리기",
+          "온라인에서 글을 올리기 전 '대면 상황에서도 똑같이 말할 수 있는가?' 스스로 질문하기"
+        ],
+        helplines: [
+          "학교폭력 신고센터: 117 (24시간 전화 및 문자 #0117 신고·상담)",
+          "푸른나무재단(청소년폭력예방재단): 1588-9128 (학교폭력·사이버폭력 전문상담 및 분쟁조정)",
+          "에듀넷·Wee클래스 / 학교 내 학교폭력 전담기구 및 전문상담교사"
+        ],
+        questions: [
+          "온라인 공간의 익명성과 비대면성이 왜 평범한 학생들마저 집단따돌림이나 사이버 명예훼손에 쉽게 가담하게 만들까요?",
+          "학급 내 집단따돌림 상황에서 단순한 '방관자'를 넘어 안전한 '방어자(Upstander)'로 행동하기 위해 구체적으로 어떤 실천을 할 수 있을까요?"
+        ]
+      },
+      {
+        id: 7,
+        category: "인권·포용사회 영역",
+        title: "장애인식 개선교육",
+        subtitle: "장애를 개인의 결함이 아닌 사회적 장벽으로 보는 사회적 모델, 배리어프리(Barrier-Free)와 유니버설 디자인, 동정이 아닌 동등한 시민으로서의 존중",
+        concepts: [
+          {
+            heading: "장애의 '의료적 모델'에서 '사회적 모델'로의 패러다임 전환",
+            body: "과거의 의료적 모델은 장애를 개인의 신체적·정신적 손상이나 극복해야 할 결함으로 보았습니다. 반면 현대 인권 관점의 '사회적 모델'은 계단만 있는 건물, 자막 없는 영상, 편견 어린 시선 등 '비장애인 중심으로 설계된 사회적·물리적 장벽'이 사람을 장애 상태로 만든다고 봅니다."
+          },
+          {
+            heading: "배리어프리(Barrier-Free)와 유니버설 디자인(Universal Design)",
+            body: "배리어프리는 장애인·고령자 등 사회적 약자가 겪는 물리적·제도적·심리적 장벽을 허무는 운동입니다. 한 걸음 더 나아간 유니버설 디자인은 성별, 연령, 국적, 장애 유무와 관계없이 모든 사람이 처음부터 안전하고 편리하게 이용할 수 있도록 환경과 제품을 설계하는 보편적 디자인 철학입니다."
+          },
+          {
+            heading: "동정이나 시혜가 아닌 '동등한 권리 주체'로서의 존중",
+            body: "장애인을 일방적으로 불쌍히 여기거나 영웅시하는 태도 모두 동등한 시민 관계를 왜곡합니다. 도움을 줄 때는 먼저 '도움이 필요하신가요?'라고 묻고 상대가 원하는 방식을 따르는 에티켓이 기본입니다."
+          },
+          {
+            heading: "무의식적 차별 언어와 디지털 접근성(Web Accessibility)",
+            body: "'장애우(친구로 한정하는 표현)', '정상인(장애인을 비정상으로 전제)' 대신 '장애인', '비장애인'이라는 정확한 용어를 사용해야 합니다. 또한 시각장애인을 위한 이미지 대체 텍스트(Alt-text), 청각장애인을 위한 폐쇄자막 제공 등 디지털 정보 접근성 보장도 필수적입니다."
+          }
+        ],
+        practices: [
+          "'정상인' 대신 '비장애인', '장애우' 대신 '장애인' 등 인권 감수성에 맞는 올바른 용어 사용하기",
+          "학교와 지역사회 내 경사로, 점자블록, 엘리베이터 등 편의시설 앞에 물건을 쌓아두거나 가로막지 않기",
+          "도움이 필요해 보일 때 임의로 휠체어나 신체를 잡지 않고 반드시 먼저 의사를 물어본 뒤 지원하기"
+        ],
+        helplines: [
+          "국가인권위원회: 1331 (장애인 차별 진정 및 인권 침해 상담)",
+          "보건복지상담센터: 129 (장애인 복지·활동지원·권익옹호 기관 안내)",
+          "중앙장애인권익옹호기관: 1644-8295 (장애인 학대 및 권리 침해 신고·지원)"
+        ],
+        questions: [
+          "우리 학교나 통학로 주변에서 휠체어 이용자나 시각·청각 장애인이 겪을 수 있는 물리적·정보적 장벽은 무엇이며, 유니버설 디자인 관점에서 어떻게 개선할 수 있을까요?",
+          "장애를 '개인의 불행'이 아닌 '사회적 환경의 문제'로 바라볼 때, 비장애인 시민으로서 우리가 가져야 할 책임과 태도는 어떻게 달라질까요?"
+        ]
+      },
+      {
+        id: 8,
+        category: "생명존중·사회정서 영역",
+        title: "생명존중 및 자살예방교육 (사회정서교육)",
+        subtitle: "사회정서역량 5요소—자기인식·감정조절·공감·관계기술·책임 있는 의사결정, 학업·진로 스트레스 대처와 회복탄력성, 위기 신호 포착 및 109·1388 상담",
+        concepts: [
+          {
+            heading: "사회정서학습(SEL)의 5가지 핵심 역량",
+            body: "사회정서역량은 ① 자기인식(내 감정과 강점·한계 파악), ② 자기관리(스트레스 조절과 충동 억제), ③ 사회적 인식(타인의 감정 공감과 다양성 존중), ④ 관계기술(건강한 소통과 도움 요청), ⑤ 책임 있는 의사결정(윤리적이고 안전한 선택)으로 구성되며, 학업 성취와 정신건강의 토대가 됩니다."
+          },
+          {
+            heading: "학업·진로 스트레스와 회복탄력성(Resilience)",
+            body: "입시 경쟁과 대인관계 갈등 속에서 느끼는 불안·우울은 나약함의 증거가 아니라 누구나 겪을 수 있는 자연스러운 감정 신호입니다. 실패를 '나 전체의 무능'이 아닌 '특정 과정의 피드백'으로 재해석하고, 수면·운동·취미·대화를 통해 심리적 에너지를 회복하는 회복탄력성을 길러야 합니다."
+          },
+          {
+            heading: "자살 위기 신호(언어·행동·정서적 신호) 포착",
+            body: "'차라리 사라지고 싶다', '내가 없으면 편할 텐데' 같은 언어적 표현, 평소 아끼던 물건 정리, 급격한 성적 하락이나 대인관계 단절, 수면·식욕의 극단적 변화는 도움을 요청하는 절박한 위기 신호입니다."
+          },
+          {
+            heading: "게이트키퍼(생명지킴이) 역할: 보고·듣고·말하기",
+            body: "위기 신호를 보인 친구에게는 비밀을 지켜주겠다고 혼자 짊어지기보다, 감정을 충분히 공감하며 경청한 뒤 전문 상담교사·보호자·109 자살예방상담전화에 즉시 연결하는 것이 진정한 우정이자 생명을 살리는 행동입니다."
+          }
+        ],
+        practices: [
+          "하루 5분 내 감정의 이름(불안, 서운함, 압박감 등)을 정확히 적어보며 감정 거리두기 연습하기",
+          "힘들 때 혼자 견디지 않고 신뢰하는 어른이나 전문 상담기관에 도움을 요청하는 용기 내기",
+          "친구가 극단적 선택을 암시할 때 비밀 보장을 약속하지 말고 즉시 교사·부모님·109에 알리기"
+        ],
+        helplines: [
+          "자살예방상담전화: 109 (24시간 무료 상담, '109' = 한 명의 생명도 자살로 잃지 않겠다는 의미)",
+          "청소년전화: 1388 / 청소년 모바일 상담 '다들어줄개' (문자·앱·카톡 24시간 상담)",
+          "정신건강위기상담전화: 1577-0199 / 학교 Wee클래스 전문상담교사"
+        ],
+        questions: [
+          "심리적 한계에 부딪혔을 때 혼자 참는 것보다 타인이나 전문기관에 도움을 요청하는 것이 왜 진정한 '자기관리 역량'이라고 할 수 있을까요?",
+          "주변 친구가 자살 위기 신호를 보일 때, 친구와의 비밀 유지와 생명 보호가 충돌한다면 어떤 기준으로 행동해야 할까요?"
+        ]
+      },
+      {
+        id: 9,
+        category: "보건·약물예방 영역",
+        title: "감염병 및 약물 오·남용 등 보건위생관리교육",
+        subtitle: "신종 감염병 예방과 공중보건 시민의식, 청소년기 마약류·의료용 마약류·고카페인·전자담배 오·남용의 뇌과학적·신체적 위험성 및 거절 기술",
+        concepts: [
+          {
+            heading: "신종 감염병 예방과 공동체 공중보건 시민의식",
+            body: "호흡기·수인성 감염병 예방을 위한 올바른 손 씻기(30초 이상), 기침 예절, 주기적 실내 환기, 예방접종은 개인 위생을 넘어 면역 취약계층을 함께 보호하는 연대적 시민의식입니다. 감염병 유행 시 확인되지 않은 공포 정보보다 질병관리청의 과학적 방역 지침을 신뢰해야 합니다."
+          },
+          {
+            heading: "청소년기 뇌 발달과 약물 중독의 뇌과학적 취약성",
+            body: "청소년기는 충동을 억제하고 합리적 판단을 내리는 전전두엽이 아직 성숙 중인 반면, 쾌락과 보상을 추구하는 변연계는 매우 활성화되어 있습니다. 이 시기에 니코틴(전자담배), 알코올, 약물에 노출되면 성인보다 훨씬 빠르게 뇌 보상회로가 변형되어 평생 만성 중독으로 이어질 위험이 큽니다."
+          },
+          {
+            heading: "의료용 마약류(식욕억제제·ADHD 치료제) 및 신종 마약류 경고",
+            body: "'공부 잘하는 약'으로 잘못 알려진 ADHD 치료제(메틸페니데이트)나 다이어트용 식욕억제제(펜터민 등)를 의사 처방 없이 복용·거래하는 행위는 마약류 관리에 관한 법률 위반 중범죄이며, 심각한 환각·우울증·심혈관 질환·뇌 손상을 유발합니다. SNS·텔레그램을 통한 마약류 접근은 단 한 번의 호기심으로도 돌이킬 수 없는 결과를 낳습니다."
+          },
+          {
+            heading: "또래 압력에 맞서는 단호한 거절 기술(Refusal Skills)",
+            body: "유해 약물이나 전자담배 권유를 받았을 때는 모호한 태도 대신 ① 단호하고 명확한 거절('아니, 난 절대 안 해'), ② 이유 제시('건강과 진로 때문에 안 해'), ③ 화제 전환 및 신속한 현장 이탈의 3단계 거절 기술을 실천해야 합니다."
+          }
+        ],
+        practices: [
+          "처방받은 의약품이라도 타인에게 주거나 타인의 약을 복용하지 않기",
+          "SNS나 온라인에서 '집중력 향상 약', '살 빠지는 약', '액상' 등 출처 불명 약물 권유 즉시 차단·신고하기",
+          "흐르는 물에 비누로 30초 손 씻기, 교실 쉬는 시간 10분 이상 맞통풍 환기 생활화하기"
+        ],
+        helplines: [
+          "한국마약퇴치운동본부 마약류 전화상담센터: 1342 ('용기한걸음' 24시간 비밀보장 전문상담)",
+          "질병관리청 감염병 콜센터: 1339 (감염병 증상·예방접종·방역 안내)",
+          "보건소 금연클리닉 및 금연상담전화: 1544-9030"
+        ],
+        questions: [
+          "시험 기간 성적 향상이나 외모 관리를 목적으로 의료용 마약류(ADHD 약물, 식욕억제제)를 오·남용하는 현상의 위험성을 뇌과학적·법적 측면에서 설명해 보세요.",
+          "신종 감염병 유행이나 약물 유혹 상황에서 개인의 건강과 공동체의 안전을 동시에 지키기 위해 청소년이 발휘해야 할 공중보건 시민의식은 무엇일까요?"
+        ]
+      },
+      {
+        id: 10,
+        category: "디지털·미디어 리터러시",
+        title: "인터넷·스마트폰 과의존(중독) 예방교육",
+        subtitle: "숏폼 콘텐츠와 추천 알고리즘의 도파민 보상 회로 자극 원리, 확증편향과 수면·집중력 저하, 주체적 미디어 리터러시 실천 및 스마트쉼센터 1599-0075",
+        concepts: [
+          {
+            heading: "숏폼 알고리즘과 간헐적 도파민 보상 회로의 원리",
+            body: "15~60초 내외의 숏폼 콘텐츠와 무한 스크롤 UI는 언제 재미있는 영상이 나올지 모르는 '불확실한 보상(간헐적 강화)'을 제공해 뇌의 도파민 분비를 극대화합니다. 자극적인 숏폼에 길들여진 뇌는 독서나 문제 풀이처럼 보상이 지연되는 깊이 있는 사고 활동에 극심한 지루함('팝콘 브레인')을 느끼게 됩니다."
+          },
+          {
+            heading: "추천 알고리즘이 만드는 필터 버블과 확증편향",
+            body: "플랫폼 알고리즘은 사용자의 체류 시간을 늘리기 위해 기존 성향과 일치하거나 감정적으로 자극적인 콘텐츠만 반복 노출합니다. 이로 인해 자신이 보고 싶은 정보만 접하는 '필터 버블(Filter Bubble)'에 갇혀 확증편향과 사회적 양극화가 심화될 수 있습니다."
+          },
+          {
+            heading: "블루라이트와 수면 위상 지연 및 작업기억 저하",
+            body: "취침 전 스마트폰 사용은 수면 유도 호르몬인 멜라토닌 분비를 억제해 수면의 질을 떨어뜨립니다. 또한 책상 위에 스마트폰을 올려두는 것만으로도 알림에 대한 인지적 경계 때문에 뇌의 작업기억(Working Memory) 용량이 감소한다는 연구 결과가 있습니다."
+          },
+          {
+            heading: "디지털 웰빙과 주체적 미디어 리터러시",
+            body: "스마트폰을 무조건 끊는 것보다 사용 목적과 시간을 스스로 통제하는 '디지털 자기조절력'이 핵심입니다. 정보의 출처와 의도를 비판적으로 분석하고, 알고리즘을 역이용해 유익한 학습·진로 채널을 구독하는 주체적 사용자가 되어야 합니다."
+          }
+        ],
+        practices: [
+          "취침 1시간 전 스마트폰을 침실 밖이나 거실 충전기에 두는 '디지털 통금 시간' 실천하기",
+          "공부할 때는 스마트폰 알림을 끄고 시야에서 보이지 않는 가방 속에 넣어두기",
+          "화면 흑백 모드 설정, 숏폼 앱 일일 사용 시간 제한 타이머 설정으로 무의식적 스크롤 차단하기"
+        ],
+        helplines: [
+          "한국지능정보사회진흥원 스마트쉼센터: 1599-0075 (인터넷·스마트폰 과의존 무료 전문상담 및 치유캠프)",
+          "청소년상담복지센터: 1388 (미디어 과의존 및 학업·생활습관 상담)",
+          "국립청소년인터넷드림마을 (청소년 미디어 과의존 기숙형 치유 프로그램)"
+        ],
+        questions: [
+          "숏폼 콘텐츠의 추천 알고리즘과 무한 스크롤 설계가 사용자의 자유의지와 주의력을 어떻게 빼앗는지 분석하고, 나만의 대응 전략을 세워보세요.",
+          "알고리즘이 제공하는 편향된 정보(필터 버블)에서 벗어나 균형 잡힌 시각을 유지하기 위해 고등학생으로서 실천할 수 있는 미디어 리터러시 방법은 무엇인가요?"
+        ]
+      },
+      {
+        id: 11,
+        category: "민주시민·사회참여 영역",
+        title: "민주시민교육",
+        subtitle: "헌법적 가치와 기본권, 숙의 민주주의와 합리적 토론 태도, 허위정보 판별 및 미디어 리터러시, 학교 자치와 시민 참여",
+        concepts: [
+          {
+            heading: "헌법적 가치: 국민주권, 자유와 평등의 조화",
+            body: "대한민국 헌법 제1조는 모든 권력이 국민으로부터 나온다는 국민주권주의를 천명하며, 제10조는 모든 국민의 인간으로서의 존엄과 가치, 행복추구권을 보장합니다. 민주시민은 자신의 자유권을 소중히 여기는 동시에 공동체의 평등과 공공복리를 위해 타인의 권리를 존중하는 균형 감각을 갖춰야 합니다."
+          },
+          {
+            heading: "숙의 민주주의(Deliberative Democracy)와 합리적 토론",
+            body: "민주주의는 단순한 다수결 표결이 아니라, 서로 다른 의견을 가진 시민들이 근거와 논리를 바탕으로 충분히 대화하고 설득하며 합의점을 찾아가는 '숙의 과정'에서 완성됩니다. 상대의 인격을 공격하는 대신 주장과 근거를 검증하는 토론 태도가 핵심입니다."
+          },
+          {
+            heading: "허위조작정보(가짜뉴스) 판별과 공론장 책임",
+            body: "클릭 수를 노린 자극적 헤드라인, 맥락이 잘린 짤방, 딥페이크 기반 허위정보는 민주적 여론 형성을 왜곡합니다. 출처 확인(1차 자료 검증), 교차 확인(복수 언론 비교), 감정적 선동 경계 등 비판적 정보 판별 능력이 필수적입니다."
+          },
+          {
+            heading: "학교 자치와 청소년 참정권 확대의 의미",
+            body: "만 18세 선거권 부여로 고등학교 3학년 학생도 주권자로서 직접 투표에 참여합니다. 학급회의, 학생회 자치 활동, 학교 규칙 제·개정 참여는 작은 사회인 학교 안에서 민주적 의사결정과 공동체 책임을 훈련하는 실천의 장입니다."
+          }
+        ],
+        practices: [
+          "SNS나 커뮤니티의 자극적인 게시물을 공유하기 전 공신력 있는 출처와 원문 팩트체크하기",
+          "학급회의나 모둠 토론에서 나와 다른 의견을 가진 친구의 말을 끝까지 경청하고 근거로 소통하기",
+          "학생자치회 활동, 교육청 청소년의회·정책제안 등에 관심을 갖고 학교와 지역 문제 해결에 참여하기"
+        ],
+        helplines: [
+          "중앙선거관리위원회 선거연수원 민주시민교육 포털 (청소년 민주시민교육 및 선거 체험 자료)",
+          "각 시·도교육청 학생참여위원회 및 청소년의회 홈페이지",
+          "서울대학교 언론정보연구소 SNU팩트체크 등 공신력 있는 팩트체크 플랫폼"
+        ],
+        questions: [
+          "다수결의 원칙만 강조될 때 소수자의 의견이 배제될 위험이 있습니다. 이를 보완하는 '숙의 민주주의'가 학급회의나 우리 사회에서 왜 중요할까요?",
+          "만 18세 유권자 시대를 맞아 고등학생이 성숙한 주권자로 성장하기 위해 갖추어야 할 정보 판별 능력과 참여 태도는 무엇이라고 생각하나요?"
+        ]
+      },
+      {
+        id: 12,
+        category: "인권·법치 영역",
+        title: "인권교육",
+        subtitle: "인간의 존엄성과 보편적 인권, 혐오 표현과 차별의 구조 이해, 학생·노동·소수자 인권의 균형과 타인의 권리를 침해하지 않는 자유의 한계",
+        concepts: [
+          {
+            heading: "인권의 4대 특성: 보편성·천부성·불가침성·상호의존성",
+            body: "인권은 성별, 인종, 국적, 장애, 경제력, 성적 지향 등과 무관하게 인간이라는 이유만으로 태어날 때부터 가지는 보편적이고 양도할 수 없는 권리입니다. 또한 교육권·건강권·노동권·표현의 자유는 서로 연결되어 있어 어느 하나가 침해되면 다른 권리도 위태로워집니다."
+          },
+          {
+            heading: "혐오 표현(Hate Speech)과 구조적 차별의 메커니즘",
+            body: "혐오 표현은 특정 집단을 열등하거나 위협적인 존재로 낙인찍어 배제와 폭력을 정당화하는 언어·행위입니다. 인터넷 밈(Meme)이나 농담처럼 소비되는 비하 표현이 어떻게 현실 속 구조적 차별과 집단 괴롭힘으로 이어지는지 성찰해야 합니다."
+          },
+          {
+            heading: "표현의 자유와 타인의 인권 침해 금지 원칙",
+            body: "표현의 자유는 민주사회의 핵심 기본권이지만 무제한적인 것은 아닙니다. 헌법 제37조 제2항에 따라 타인의 명예와 권리를 침해하거나 공중도덕·사회윤리를 해치는 혐오·모욕·선동은 표현의 자유로 보호받을 수 없는 한계를 가집니다."
+          },
+          {
+            heading: "학생 인권과 청소년 노동 인권의 실제",
+            body: "학생은 학습권과 사생활의 자유를 보장받는 동시에 교사의 정당한 교육활동과 학급 공동체의 질서를 존중할 책무가 있습니다. 또한 아르바이트를 하는 청소년 역시 근로기준법에 따라 최저임금, 근로계약서 작성, 주휴수당, 산업안전 보호를 받을 동등한 노동 인권을 가집니다."
+          }
+        ],
+        practices: [
+          "온라인 커뮤니티나 일상 대화에서 특정 지역·성별·세대·이주민·소수자를 비하하는 혐오 밈 사용하지 않기",
+          "근로(아르바이트) 시작 전 반드시 서면 근로계약서 작성 및 최저임금·근로시간 기준 확인하기",
+          "나의 권리 주장만큼 교사와 급우의 인권 및 학습권을 상호 존중하는 균형 잡힌 태도 실천하기"
+        ],
+        helplines: [
+          "국가인권위원회: 1331 (차별행위 및 인권침해 상담·진정 접수)",
+          "청소년근로권익센터: 1644-3119 (청소년 아르바이트 임금체불·부당대우 무료 상담 및 권리구제)",
+          "고용노동부 고객상담센터: 1350 (근로기준법 및 산업안전 상담)"
+        ],
+        questions: [
+          "일상에서 가벼운 농담이나 인터넷 유행어처럼 쓰이는 '혐오 표현'이 왜 단순한 말실수를 넘어 특정 집단의 인권을 침해하는 폭력이 될 수 있을까요?",
+          "학생 인권 보장과 교사의 교육권(교권) 보호가 대립하는 것이 아니라 상호 조화를 이루기 위해 학교 구성원 모두에게 필요한 원칙은 무엇일까요?"
+        ]
+      },
+      {
+        id: 13,
+        category: "지속가능·글로벌 영역",
+        title: "세계시민교육",
+        subtitle: "기후위기·빈곤·분쟁 등 지구촌 공동 문제의 상호연결성, 문화 다양성과 상호문화주의, 지속가능발전목표(SDGs)와 일상 속 세계시민 실천",
+        concepts: [
+          {
+            heading: "초연결 시대의 지구촌 문제와 상호의존성",
+            body: "기후위기, 감염병 팬데믹, 글로벌 공급망 위기, 난민·분쟁 문제는 특정 국가의 국경 안에 머물지 않고 전 인류의 삶에 직접적인 영향을 미칩니다. 세계시민은 자신의 삶을 지역 공동체를 넘어 지구촌 전체와 연결된 존재로 인식합니다."
+          },
+          {
+            heading: "문화 다양성과 '상호문화주의(Interculturalism)'",
+            body: "다문화 가정이 증가하는 한국 사회에서 서로 다른 문화를 단순히 옆에 두고 인정하는 것을 넘어, 대등한 입장에서 소통하고 배우며 새로운 공동체 문화를 함께 만들어가는 '상호문화주의' 태도가 요구됩니다. 자문화중심주의와 편견을 경계해야 합니다."
+          },
+          {
+            heading: "유엔 지속가능발전목표(UN SDGs)와 기후 정의",
+            body: "2030년까지 전 세계가 달성하기로 합의한 17개 지속가능발전목표(SDGs)는 빈곤 종식, 양질의 교육, 불평등 감소, 기후변화 대응 등을 담고 있습니다. 특히 온실가스 배출 책임은 적지만 피해는 가장 크게 입는 개발도상국과 미래 세대의 권리를 고려하는 '기후 정의(Climate Justice)'가 중요합니다."
+          },
+          {
+            heading: "글로컬(Glocal) 실천: 지구적으로 생각하고 지역에서 행동하기",
+            body: "세계시민 의식은 거창한 구호가 아니라 공정무역 제품 선택, 일회용품·패스트패션 소비 줄이기, 이주민·다문화 친구와의 편견 없는 교류, 글로벌 이슈에 대한 지속적 관심 등 일상의 작은 선택에서 시작됩니다."
+          }
+        ],
+        practices: [
+          "디지털 탄소발자국 줄이기(불필요한 메일함 비우기, 고화질 스트리밍 자제) 및 다회용기 사용 실천하기",
+          "이주배경 청소년이나 외국인 주민을 동정이나 이방인이 아닌 동등한 이웃·동료 시민으로 대하기",
+          "나의 진로 희망 분야와 UN SDGs(지속가능발전목표)의 세부 목표를 연결해 탐구해 보기"
+        ],
+        helplines: [
+          "유네스코 아시아태평양 국제이해교육원 (APCEIU 세계시민교육 자료 및 청소년 프로그램)",
+          "다누리콜센터: 1577-1366 (다문화가족·이주배경 청소년 지원 및 통번역 서비스)",
+          "환경부 탄소중립 실천포인트 포털 (일상 속 온실가스 감축 활동 인센티브 제도)"
+        ],
+        questions: [
+          "기후위기가 단순한 환경 문제를 넘어 국가 간·세대 간 불평등을 심화시키는 '기후 정의(인권)' 문제인 이유를 서술해 보세요.",
+          "내가 희망하는 진로나 전공 분야에서 지구촌의 지속가능발전목표(SDGs) 달성에 기여할 수 있는 구체적인 아이디어는 무엇인가요?"
+        ]
+      }
+    ];
+
+    // 2. 상태 관리 변수
+    let currentTopicId = 1;
+    let allSubmissions = []; // Firestore 실시간 동기화 데이터
+    let filteredSubmissions = [];
+    let isAdminAuthenticated = false;
+    let currentUser = null;
+
+    // 3. Firebase 초기화 및 인증 (Rule 1, 2, 3 준수)
+    let db = null;
+    let auth = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          console.warn("Firebase 설정이 감지되지 않아 로컬 메모리 모드로 폴백합니다.");
+          updateConnectionBadge(false);
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // Rule 3: Auth Before Queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            updateConnectionBadge(true);
+            subscribeToReflections();
+          }
+        });
+      } catch (err) {
+        console.error("Firebase 초기화 오류:", err);
+        updateConnectionBadge(false);
+      }
+    }
+
+    function updateConnectionBadge(isConnected) {
+      const badge = document.getElementById('connection-badge');
+      if (!badge) return;
+      if (isConnected) {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 클라우드 실시간 연동`;
+        badge.className = "hidden sm:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+      } else {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> 세션 임시 저장 모드`;
+        badge.className = "hidden sm:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+      }
+    }
+
+    // Rule 1 & Rule 2 준수: /artifacts/{appId}/public/data/changche_reflections
+    function subscribeToReflections() {
+      if (!db || !currentUser) return;
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'changche_reflections');
+      onSnapshot(
+        colRef,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            list.push({
+              id: docSnap.id,
+              ...data
+            });
+          });
+          // 메모리 내 최신순 정렬 (createdAtMs 기준)
+          list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          allSubmissions = list;
+          if (isAdminAuthenticated) {
+            renderAdminDashboard();
+          }
+        },
+        (error) => {
+          console.error("Firestore 실시간 구독 오류:", error);
+        }
+      );
+    }
+
+    // 4. UI 초기 렌더링 (주제 목록, 반 선택 옵션 등)
+    function initUI() {
+      // 데스크톱 사이드바 & 모바일 셀렉트 & 관리자 필터 주제 채우기
+      const desktopNav = document.getElementById('desktop-topic-list');
+      const mobileSelect = document.getElementById('mobile-topic-select');
+      const adminTopicFilter = document.getElementById('filter-topic');
+
+      desktopNav.innerHTML = '';
+      mobileSelect.innerHTML = '';
+
+      TOPICS_DATA.forEach((topic) => {
+        // 데스크톱 버튼
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `desktop-topic-btn-${topic.id}`;
+        btn.onclick = () => selectTopic(topic.id);
+        btn.className = `w-full text-left px-3 py-2.5 rounded-xl border border-transparent text-xs sm:text-[13px] text-slate-700 hover:bg-slate-50 transition flex items-start gap-2.5`;
+        btn.innerHTML = `
+          <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${String(topic.id).padStart(2, '0')}</span>
+          <span class="leading-snug">${topic.title}</span>
+        `;
+        desktopNav.appendChild(btn);
+
+        // 모바일 옵션
+        const opt = document.createElement('option');
+        opt.value = topic.id;
+        opt.textContent = `${String(topic.id).padStart(2, '0')}. ${topic.title}`;
+        mobileSelect.appendChild(opt);
+
+        // 관리자 필터 옵션
+        const filterOpt = document.createElement('option');
+        filterOpt.value = topic.title;
+        filterOpt.textContent = `${String(topic.id).padStart(2, '0')}. ${topic.title}`;
+        adminTopicFilter.appendChild(filterOpt);
+      });
+
+      // 반 선택 (1~15반) 채우기
+      const inputClass = document.getElementById('input-class');
+      const filterClass = document.getElementById('filter-class');
+      for (let c = 1; c <= 15; c++) {
+        const o1 = document.createElement('option');
+        o1.value = String(c);
+        o1.textContent = `${c}반`;
+        inputClass.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = String(c);
+        o2.textContent = `${c}반`;
+        filterClass.appendChild(o2);
+      }
+
+      // 기본 1번 주제 렌더링
+      selectTopic(1);
+      lucide.createIcons();
+    }
+
+    // 5. 주제 선택 및 학습 콘텐츠 렌더링
+    window.selectTopic = function (topicId) {
+      currentTopicId = topicId;
+      const topic = TOPICS_DATA.find((t) => t.id === topicId) || TOPICS_DATA[0];
+
+      // 사이드바 활성화 표시
+      TOPICS_DATA.forEach((t) => {
+        const btn = document.getElementById(`desktop-topic-btn-${t.id}`);
+        if (btn) {
+          if (t.id === topicId) {
+            btn.classList.add('topic-item-active');
+            btn.querySelector('span:first-child').classList.replace('bg-slate-100', 'bg-brand-600');
+            btn.querySelector('span:first-child').classList.replace('text-slate-600', 'text-white');
+          } else {
+            btn.classList.remove('topic-item-active');
+            btn.querySelector('span:first-child').classList.replace('bg-brand-600', 'bg-slate-100');
+            btn.querySelector('span:first-child').classList.replace('text-white', 'text-slate-600');
+          }
+        }
+      });
+
+      // 모바일 드롭다운 동기화
+      const mobileSelect = document.getElementById('mobile-topic-select');
+      if (mobileSelect) mobileSelect.value = String(topicId);
+
+      // 헤더 텍스트 업데이트
+      document.getElementById('topic-badge-num').textContent = `주제 ${String(topic.id).padStart(2, '0')} / 13`;
+      document.getElementById('topic-category-tag').textContent = topic.category;
+      document.getElementById('topic-title').textContent = topic.title;
+      document.getElementById('topic-subtitle').textContent = topic.subtitle;
+
+      // 소감 작성 폼 주제 연동
+      document.getElementById('input-topic-display').value = `[${String(topic.id).padStart(2, '0')}] ${topic.title}`;
+
+      // 핵심 개념 카드 렌더링
+      const conceptsGrid = document.getElementById('topic-concepts-grid');
+      conceptsGrid.innerHTML = topic.concepts
+        .map(
+          (c, idx) => `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 hover:border-brand-300 hover:bg-white transition">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <h4 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${c.heading}</h4>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${c.body}</p>
+          </div>
+        `
+        )
+        .join('');
+
+      // 실천 수칙 렌더링
+      document.getElementById('topic-practices').innerHTML = topic.practices
+        .map(
+          (p) => `
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-600 font-bold mt-0.5">•</span>
+            <span>${p}</span>
+          </li>
+        `
+        )
+        .join('');
+
+      // 도움/신고 기관 렌더링
+      document.getElementById('topic-helplines').innerHTML = topic.helplines
+        .map(
+          (h) => `
+          <li class="flex items-start gap-2">
+            <span class="text-amber-600 font-bold mt-0.5">•</span>
+            <span>${h}</span>
+          </li>
+        `
+        )
+        .join('');
+
+      // 생각해 볼 질문 렌더링
+      document.getElementById('topic-questions').innerHTML = topic.questions
+        .map((q) => `<li class="leading-relaxed pl-1">${q}</li>`)
+        .join('');
+
+      lucide.createIcons();
+    };
+
+    // 6. 실시간 글자 수 및 NEIS 바이트 계산기
+    function calculateTextMetrics(text) {
+      const withSpaces = text.length;
+      const withoutSpaces = text.replace(/\s/g, '').length;
+      // NEIS 기준: 한글/한자 등 3 Bytes, 영문/숫자/특수문자/공백/줄바꿈 1 Byte
+      let bytes = 0;
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code > 127) {
+          bytes += 3;
+        } else {
+          bytes += 1;
+        }
+      }
+      return { withSpaces, withoutSpaces, bytes };
+    }
+
+    window.updateCharCounter = function () {
+      const text = document.getElementById('input-content').value;
+      const { withSpaces, withoutSpaces, bytes } = calculateTextMetrics(text);
+      document.getElementById('char-counter').innerHTML = `
+        공백 포함 <span class="text-brand-600">${withSpaces}</span>자 /
+        공백 제외 <span class="text-brand-600">${withoutSpaces}</span>자 /
+        <span class="text-indigo-600">${bytes}</span> Bytes
+      `;
+    };
+
+    // 7. 학생 소감 제출 처리
+    window.handleStudentSubmit = async function (event) {
+      event.preventDefault();
+
+      const grade = document.getElementById('input-grade').value;
+      const classNum = document.getElementById('input-class').value;
+      const studentNum = document.getElementById('input-number').value.trim();
+      const studentName = document.getElementById('input-name').value.trim();
+      const content = document.getElementById('input-content').value.trim();
+      const topic = TOPICS_DATA.find((t) => t.id === currentTopicId) || TOPICS_DATA[0];
+
+      if (!grade || !classNum || !studentNum || !studentName || !content) {
+        showToast("모든 필수 항목을 입력해 주세요.");
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-submit-reflection');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>제출 중...</span>`;
+      lucide.createIcons();
+
+      const metrics = calculateTextMetrics(content);
+      const now = new Date();
+      const formattedDate = formatKoreanDateTime(now);
+
+      const payload = {
+        grade: Number(grade),
+        classNum: Number(classNum),
+        studentNum: Number(studentNum),
+        studentName,
+        topicId: topic.id,
+        topicTitle: topic.title,
+        content,
+        charWithSpaces: metrics.withSpaces,
+        charWithoutSpaces: metrics.withoutSpaces,
+        bytes: metrics.bytes,
+        createdAtStr: formattedDate,
+        createdAtMs: now.getTime(),
+        authorUid: currentUser ? currentUser.uid : 'local-session'
+      };
+
+      try {
+        if (db && currentUser) {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'changche_reflections');
+          await addDoc(colRef, {
+            ...payload,
+            serverCreatedAt: serverTimestamp()
+          });
+        } else {
+          // 오프라인/미연동 폴백
+          allSubmissions.unshift({
+            id: 'local-' + Date.now(),
+            ...payload
+          });
+        }
+
+        // 제출 완료 모달 표시
+        openSubmitSuccessModal(payload);
+        // 소감 내용만 초기화 (학년/반/번호/이름은 연속 작성 편의를 위해 유지)
+        document.getElementById('input-content').value = '';
+        updateCharCounter();
+      } catch (err) {
+        console.error("제출 실패:", err);
+        showToast("제출 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>소감 및 의견 제출하기</span>`;
+        lucide.createIcons();
+      }
+    };
+
+    window.resetStudentForm = function () {
+      document.getElementById('student-reflection-form').reset();
+      selectTopic(currentTopicId);
+      updateCharCounter();
+      showToast("입력 양식이 초기화되었습니다.");
+    };
+
+    function openSubmitSuccessModal(data) {
+      const box = document.getElementById('submitted-preview-box');
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 text-xs">
+          <span class="font-bold text-slate-800">${data.grade}학년 ${data.classNum}반 ${data.studentNum}번 ${escapeHTML(data.studentName)}</span>
+          <span class="text-slate-500">${data.createdAtStr}</span>
+        </div>
+        <div class="text-xs font-bold text-brand-700">주제: ${escapeHTML(data.topicTitle)}</div>
+        <div class="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed bg-white p-3 rounded-xl border border-slate-200">${escapeHTML(data.content)}</div>
+        <div class="text-right text-[11px] font-semibold text-slate-500">
+          공백 포함 ${data.charWithSpaces}자 / 공백 제외 ${data.charWithoutSpaces}자 (${data.bytes} Bytes)
+        </div>
+      `;
+      document.getElementById('submit-success-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    window.closeSubmitSuccessModal = function () {
+      document.getElementById('submit-success-modal').classList.add('hidden');
+    };
+
+    // 8. 관리자 인증 및 화면 전환 (비밀번호: 1209)
+    window.openAdminAuthModal = function () {
+      if (isAdminAuthenticated) {
+        switchToAdminView();
+        return;
+      }
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-auth-error').classList.add('hidden');
+      document.getElementById('admin-auth-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-password-input').focus(), 50);
+    };
+
+    window.closeAdminAuthModal = function () {
+      document.getElementById('admin-auth-modal').classList.add('hidden');
+    };
+
+    window.verifyAdminPassword = function (event) {
+      event.preventDefault();
+      const inputVal = document.getElementById('admin-password-input').value.trim();
+      if (inputVal === '1209') {
+        isAdminAuthenticated = true;
+        closeAdminAuthModal();
+        switchToAdminView();
+        showToast("관리자 모드로 전환되었습니다.");
+      } else {
+        document.getElementById('admin-auth-error').classList.remove('hidden');
+        document.getElementById('admin-password-input').value = '';
+        document.getElementById('admin-password-input').focus();
+      }
+    };
+
+    window.switchToAdminView = function () {
+      document.getElementById('student-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.remove('hidden');
+      document.getElementById('btn-admin-mode').classList.add('hidden');
+      document.getElementById('btn-student-view').classList.remove('hidden');
+      renderAdminDashboard();
+    };
+
+    window.switchToStudentView = function () {
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('student-view').classList.remove('hidden');
+      document.getElementById('btn-student-view').classList.add('hidden');
+      document.getElementById('btn-admin-mode').classList.remove('hidden');
+    };
+
+    // 9. 관리자 대시보드 필터링, 통계 및 테이블 렌더링
+    window.applyAdminFilters = function () {
+      renderAdminDashboard();
+    };
+
+    function renderAdminDashboard() {
+      const gradeFilter = document.getElementById('filter-grade').value;
+      const classFilter = document.getElementById('filter-class').value;
+      const topicFilter = document.getElementById('filter-topic').value;
+      const keywordFilter = document.getElementById('filter-keyword').value.trim().toLowerCase();
+
+      filteredSubmissions = allSubmissions.filter((item) => {
+        if (gradeFilter !== 'all' && String(item.grade) !== gradeFilter) return false;
+        if (classFilter !== 'all' && String(item.classNum) !== classFilter) return false;
+        if (topicFilter !== 'all' && item.topicTitle !== topicFilter) return false;
+        if (keywordFilter) {
+          const matchName = (item.studentName || '').toLowerCase().includes(keywordFilter);
+          const matchContent = (item.content || '').toLowerCase().includes(keywordFilter);
+          const matchTopic = (item.topicTitle || '').toLowerCase().includes(keywordFilter);
+          if (!matchName && !matchContent && !matchTopic) return false;
+        }
+        return true;
+      });
+
+      // 통계 요약 업데이트
+      document.getElementById('stat-filtered-count').textContent = filteredSubmissions.length;
+      document.getElementById('stat-total-count').textContent = allSubmissions.length;
+
+      // 학년별 분포
+      const gradeCounts = { 1: 0, 2: 0, 3: 0 };
+      const topicCounts = {};
+      allSubmissions.forEach((s) => {
+        if (gradeCounts[s.grade] !== undefined) gradeCounts[s.grade]++;
+        topicCounts[s.topicTitle] = (topicCounts[s.topicTitle] || 0) + 1;
+      });
+
+      document.getElementById('stat-grade-dist').innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">1학년: <strong class="text-brand-600">${gradeCounts[1]}</strong>건</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">2학년: <strong class="text-brand-600">${gradeCounts[2]}</strong>건</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">3학년: <strong class="text-brand-600">${gradeCounts[3]}</strong>건</span>
+      `;
+
+      const sortedTopics = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const topContainer = document.getElementById('stat-topic-top');
+      if (sortedTopics.length === 0) {
+        topContainer.innerHTML = `<p class="text-slate-400">제출된 데이터가 없습니다.</p>`;
+      } else {
+        topContainer.innerHTML = sortedTopics
+          .map(
+            ([tTitle, cnt], i) => `
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate">${i + 1}. ${escapeHTML(tTitle)}</span>
+              <span class="shrink-0 font-bold text-brand-700">${cnt}건</span>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      // 테이블 렌더링
+      const tbody = document.getElementById('admin-table-body');
+      if (filteredSubmissions.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-12 text-center text-slate-400">
+              조건에 해당하는 제출 내역이 없습니다.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filteredSubmissions
+        .map((item) => {
+          const isLong = (item.content || '').length > 90;
+          const previewText = isLong ? item.content.slice(0, 90) + '...' : item.content;
+          return `
+            <tr class="hover:bg-slate-50/80 transition align-top">
+              <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHTML(item.createdAtStr || '-')}</td>
+              <td class="py-3.5 px-3 text-xs font-bold text-slate-800 whitespace-nowrap">${item.grade}학년 ${item.classNum}반 ${item.studentNum}번</td>
+              <td class="py-3.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHTML(item.studentName)}</td>
+              <td class="py-3.5 px-4 text-xs font-semibold text-brand-700 max-w-[200px]">${escapeHTML(item.topicTitle)}</td>
+              <td class="py-3.5 px-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <div>${escapeHTML(previewText)}</div>
+                ${
+                  isLong
+                    ? `<button type="button" onclick="openFullContentModal('${item.id}')" class="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:underline">
+                        <span>전체보기</span>
+                      </button>`
+                    : ''
+                }
+              </td>
+              <td class="py-3.5 px-3 text-right text-xs whitespace-nowrap">
+                <div class="font-semibold text-slate-800">${item.charWithSpaces || 0}자 <span class="text-slate-400">(포함)</span></div>
+                <div class="text-slate-500">${item.charWithoutSpaces || 0}자 <span class="text-slate-400">(제외)</span></div>
+              </td>
+              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                <button type="button" onclick="confirmDeleteSubmission('${item.id}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="삭제">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      lucide.createIcons();
+    }
+
+    // 전체보기 및 삭제 확인 모달
+    window.openFullContentModal = function (id) {
+      const item = allSubmissions.find((s) => s.id === id);
+      if (!item) return;
+      document.getElementById('detail-modal-title').textContent = `${item.grade}학년 ${item.classNum}반 ${item.studentNum}번 ${item.studentName} - [${item.topicTitle}]`;
+      document.getElementById('detail-modal-body').textContent = item.content;
+      document.getElementById('detail-modal-footer').innerHTML = `
+        <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">닫기</button>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    };
+
+    window.confirmDeleteSubmission = function (id) {
+      const item = allSubmissions.find((s) => s.id === id);
+      if (!item) return;
+      document.getElementById('detail-modal-title').textContent = "제출 내역 삭제 확인";
+      document.getElementById('detail-modal-body').textContent = `${item.grade}학년 ${item.classNum}반 ${item.studentNum}번 ${item.studentName} 학생의 [${item.topicTitle}] 소감을 삭제하시겠습니까? 삭제 후에는 복구할 수 없습니다.`;
+      document.getElementById('detail-modal-footer').innerHTML = `
+        <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">취소</button>
+        <button onclick="executeDeleteSubmission('${id}')" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition">삭제 실행</button>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    };
+
+    window.executeDeleteSubmission = async function (id) {
+      closeDetailModal();
+      try {
+        if (db && currentUser && !id.startsWith('local-')) {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'changche_reflections', id));
+        } else {
+          allSubmissions = allSubmissions.filter((s) => s.id !== id);
+          renderAdminDashboard();
+        }
+        showToast("선택한 제출 내역이 삭제되었습니다.");
+      } catch (err) {
+        console.error("삭제 오류:", err);
+        showToast("삭제 처리 중 오류가 발생했습니다.");
+      }
+    };
+
+    window.closeDetailModal = function () {
+      document.getElementById('detail-modal').classList.add('hidden');
+    };
+
+    // 10. 파일 다운로드 기능 (UTF-8 BOM CSV & 학년·반·번호순 TXT 보고서)
+    window.downloadCSV = function (mode = 'filtered') {
+      const targetList = mode === 'all' ? allSubmissions : filteredSubmissions;
+      if (targetList.length === 0) {
+        showToast("다운로드할 제출 데이터가 없습니다.");
+        return;
+      }
+
+      // 학년 -> 반 -> 번호 오름차순 정렬
+      const sorted = [...targetList].sort((a, b) => {
+        if (a.grade !== b.grade) return a.grade - b.grade;
+        if (a.classNum !== b.classNum) return a.classNum - b.classNum;
+        return a.studentNum - b.studentNum;
+      });
+
+      const headers = ['제출일시', '학년', '반', '번호', '이름', '선택주제', '소감및의견', '글자수(공백포함)', '글자수(공백제외)', '바이트(Bytes)'];
+      const rows = sorted.map((item) => [
+        item.createdAtStr || '',
+        `${item.grade}학년`,
+        `${item.classNum}반`,
+        `${item.studentNum}번`,
+        item.studentName || '',
+        item.topicTitle || '',
+        item.content || '',
+        item.charWithSpaces || 0,
+        item.charWithoutSpaces || 0,
+        item.bytes || 0
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map((row) =>
+          row
+            .map((cell) => {
+              const str = String(cell).replace(/"/g, '""');
+              return `"${str}"`;
+            })
+            .join(',')
+        )
+        .join('\r\n');
+
+      // 한글 깨짐 방지를 위한 UTF-8 BOM (\uFEFF) 필수 포함
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const fileName = `창체자율_학생소감_${getTodayYYYYMMDD()}.csv`;
+      triggerDownload(blob, fileName);
+      showToast(`엑셀(CSV) 파일(${sorted.length}건) 다운로드가 시작되었습니다.`);
+    };
+
+    window.downloadReportTXT = function () {
+      const targetList = filteredSubmissions.length > 0 ? filteredSubmissions : allSubmissions;
+      if (targetList.length === 0) {
+        showToast("보고서로 출력할 데이터가 없습니다.");
+        return;
+      }
+
+      // 학년 -> 반 -> 번호순 정렬
+      const sorted = [...targetList].sort((a, b) => {
+        if (a.grade !== b.grade) return a.grade - b.grade;
+        if (a.classNum !== b.classNum) return a.classNum - b.classNum;
+        return a.studentNum - b.studentNum;
+      });
+
+      const lines = [];
+      lines.push('====================================================================');
+      lines.push('   고등학교 창의적 체험활동(자율활동) 학생 소감 및 의견 정리 보고서');
+      lines.push(`   출력일시: ${formatKoreanDateTime(new Date())} | 총 인원: ${sorted.length}명`);
+      lines.push('====================================================================\r\n');
+
+      sorted.forEach((item, idx) => {
+        lines.push(`[${idx + 1}] ${item.grade}학년 ${item.classNum}반 ${item.studentNum}번 ${item.studentName}`);
+        lines.push(` - 선택 주제 : ${item.topicTitle}`);
+        lines.push(` - 제출 일시 : ${item.createdAtStr || '-'}`);
+        lines.push(` - 분량 정보 : 공백 포함 ${item.charWithSpaces}자 / 공백 제외 ${item.charWithoutSpaces}자 (${item.bytes} Bytes)`);
+        lines.push(' - 작성 소감 :');
+        lines.push(`   ${item.content.replace(/\n/g, '\r\n   ')}`);
+        lines.push('--------------------------------------------------------------------\r\n');
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/plain;charset=utf-8;' });
+      const fileName = `창체자율_학생소감보고서_${getTodayYYYYMMDD()}.txt`;
+      triggerDownload(blob, fileName);
+      showToast(`보고서(TXT) 파일(${sorted.length}건) 다운로드가 시작되었습니다.`);
+    };
+
+    function triggerDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // 11. 테스트용 예시 데이터 3건 생성 기능
+    window.generateSampleData = async function () {
+      const btn = document.getElementById('btn-seed-data');
+      btn.disabled = true;
+
+      const now = new Date();
+      const samples = [
+        {
+          grade: 1,
+          classNum: 3,
+          studentNum: 7,
+          studentName: "김서연",
+          topicId: 4,
+          topicTitle: "디지털 성폭력 예방교육 (딥페이크, AI 등)",
+          content: "생성형 AI 기술이 발전하면서 장난이나 호기심으로 타인의 사진을 합성하는 딥페이크 범죄가 심각한 사회 문제로 대두되고 있음을 배웠습니다. 유포하지 않고 단순 소지·시청하는 것만으로도 중대한 형사처벌 대상이 되며, 디지털 발자국의 영구성 때문에 피해자의 일상이 파괴된다는 점이 깊이 와닿았습니다. 앞으로 SNS에 친구나 타인의 사진을 동의 없이 올리지 않고, 디지털 공간에서도 타인의 초상권과 인격권을 최우선으로 존중하는 성숙한 디지털 시민이 되겠습니다."
+        },
+        {
+          grade: 2,
+          classNum: 5,
+          studentNum: 14,
+          studentName: "박지훈",
+          topicId: 10,
+          topicTitle: "인터넷·스마트폰 과의존(중독) 예방교육",
+          content: "평소 공부하기 전 잠깐만 보려고 켠 숏폼 영상 때문에 1시간 넘게 시간을 허비하곤 했는데, 오늘 학습을 통해 불확실한 보상이 도파민 회로를 자극하는 알고리즘 원리를 과학적으로 이해하게 되었습니다. 또한 취침 전 블루라이트가 멜라토닌 분비를 억제해 다음 날 집중력 저하로 이어진다는 사실을 깨닫고, 오늘부터 취침 1시간 전에는 스마트폰을 거실 충전기에 두고 책상 위에서도 시야에서 치우는 디지털 자기조절 습관을 실천하겠습니다."
+        },
+        {
+          grade: 3,
+          classNum: 2,
+          studentNum: 21,
+          studentName: "이현우",
+          topicId: 13,
+          topicTitle: "세계시민교육",
+          content: "기후위기와 글로벌 공급망 변화가 특정 국가만의 문제가 아니라 우리 세대의 미래와 직결된 상호연결적 과제임을 느꼈습니다. 특히 온실가스 배출 책임이 적은 개발도상국과 미래 세대가 더 큰 피해를 입는다는 '기후 정의' 개념이 인상 깊었습니다. 장차 공학 분야로 진학해 친환경 에너지 효율을 높이는 기술을 연구하고 싶으며, 일상에서도 디지털 탄소발자국 줄이기와 다회용기 사용을 꾸준히 실천하겠습니다."
+        }
+      ];
+
+      try {
+        for (let i = 0; i < samples.length; i++) {
+          const s = samples[i];
+          const metrics = calculateTextMetrics(s.content);
+          const itemDate = new Date(now.getTime() - i * 60000);
+          const payload = {
+            ...s,
+            charWithSpaces: metrics.withSpaces,
+            charWithoutSpaces: metrics.withoutSpaces,
+            bytes: metrics.bytes,
+            createdAtStr: formatKoreanDateTime(itemDate),
+            createdAtMs: itemDate.getTime(),
+            authorUid: currentUser ? currentUser.uid : 'sample-seed'
+          };
+
+          if (db && currentUser) {
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'changche_reflections');
+            await addDoc(colRef, {
+              ...payload,
+              serverCreatedAt: serverTimestamp()
+            });
+          } else {
+            allSubmissions.unshift({
+              id: 'local-sample-' + Date.now() + '-' + i,
+              ...payload
+            });
+          }
+        }
+        if (!db || !currentUser) {
+          renderAdminDashboard();
+        }
+        showToast("테스트용 예시 데이터 3건이 생성되었습니다.");
+      } catch (err) {
+        console.error("예시 데이터 생성 오류:", err);
+        showToast("예시 데이터 생성 중 오류가 발생했습니다.");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // 유틸리티 함수
+    function formatKoreanDateTime(date) {
+      const yyyy = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, '0');
+      const dd = String(date.getDate()).padStart(2, '0');
+      const hh = String(date.getHours()).padStart(2, '0');
+      const min = String(date.getMinutes()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+    }
+
+    function getTodayYYYYMMDD() {
+      const d = new Date();
+      return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    // 앱 시작
+    window.addEventListener('DOMContentLoaded', () => {
+      initUI();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
